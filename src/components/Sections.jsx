@@ -10,8 +10,9 @@ import { Storm, Birds as SkyFlock } from './MountainSky.jsx';
 import { usePrefs } from '../prefs.jsx';
 import { resolveSky } from '../sky.js';
 import { InkLand, SkyCrane } from './InkLand.jsx';
+import Constellation from './Constellation.jsx';
 import { secret } from './Secrets.jsx';
-import { featured, scraps, experience, EMAIL, GITHUB, LINKEDIN, RESUME } from '../data.js';
+import { featured, scraps, experience, EMAIL, GITHUB } from '../data.js';
 
 const head = { initial: { opacity: 0, y: 16 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: '-80px' }, transition: { duration: 0.6, ease: [0.2, 0.8, 0.2, 1] } };
 
@@ -289,7 +290,7 @@ export function Contact({ toast }) {
         <h2 id="contact-title">The tea is warm. Bring me a problem worth solving.</h2>
         <p>Open to software and AI engineering internships and new grad roles. Email is fastest.</p>
         <div className="mail"><Orbit text="Class of 2027 · Open to internships and new grad roles · "><code>{EMAIL}</code></Orbit><button className="btn solid" type="button" onClick={copy}>Copy email</button></div>
-        <div className="btns center"><a className="btn" href={GITHUB}>GitHub</a><a className="btn" href={LINKEDIN}>LinkedIn</a><a className="btn" href={RESUME}>Resume</a></div>
+        <Constellation />
       </div>
       <SkyCrane />
       <SeaBand />

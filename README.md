@@ -37,6 +37,7 @@ Most portfolios list skills. This one tries to feel like somewhere. It is built 
 | **Snapshots** | Photos from life off the screen as instant prints pegged to a line. Drop images into `src/assets/gallery/` and they appear, captioned from the file name (a number prefix sets the order). | `Gallery.jsx` |
 | **Secrets** | Fifteen hidden things, from easy (tap a red lantern in the story, the Contact sun, the giant name at the bottom) to hard (the Konami code, hire() in the console, a late night visit). The Secrets tab on the right edge counts them and gives a hint for each; finds are kept per browser. | `Secrets.jsx`, `SecretsTab.jsx` | `Secrets.jsx` |
 | **The last view** | Contact sits over an ink landscape painted in code: karst peaks in mist, cedar ridges, a pagoda, matsu pines and a torii in the shallows. It repaints with the sky (dawn, day, dusk, night, storm), and the crane above it flies if you tap it. | `InkLand.jsx` |
+| **Constellation links** | The contact links are four stars in a constellation that spells R and S, after the closing sky of alicechen.art. Hers is three.js; this is one SVG and four links, drawn once when the section scrolls in, so it costs nothing to run. Ink by day, starlight at night. | `Constellation.jsx` |
 
 Everything respects a **Motion** switch in the nav, works at phone width, and keeps Resume and Email one click away.
 
