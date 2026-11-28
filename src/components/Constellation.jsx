@@ -2,48 +2,66 @@ import { useEffect, useRef, useState } from 'react';
 import { usePrefs } from '../prefs.jsx';
 import { EMAIL, GITHUB, LINKEDIN, RESUME } from '../data.js';
 
-// The contact links as a constellation, after the closing sky of alicechen.art, where four stars of her initials
-// are the links. Hers is drawn in three.js; this is one small SVG and four plain links, so it costs nothing to
-// run: no canvas, no frame loop. The lines join the stars into R and S once, when the section scrolls into view.
-// It takes the colour of the section's text, so it is ink on a day sky and starlight at night.
-const W = 640, H = 260;
-const R_BOWL = [[150, 225], [150, 45], [232, 52], [258, 96], [224, 136], [152, 132]];
-const R_LEG = [[224, 136], [272, 225]];
-const S_CURVE = [[492, 66], [436, 42], [372, 62], [366, 110], [426, 134], [484, 160], [482, 206], [418, 230], [352, 208]];
+// The contact links as a star chart, after the closing sky of alicechen.art, where four stars of her initials are
+// the links. Hers is drawn in three.js; this is a framed panel of night with one SVG and four plain links, so it
+// costs nothing to run: no canvas, no frame loop. The lines join the stars into R and S once, when the panel
+// scrolls into view; after that only the four link stars twinkle (transform and opacity), and only while on screen.
+const W = 720, H = 300;
+const R_BOWL = [[215, 245], [215, 62], [270, 58], [320, 82], [328, 122], [296, 152], [258, 155], [217, 157]];
+const R_LEG = [[258, 155], [340, 245]];
+const S_CURVE = [[518, 84], [488, 62], [446, 58], [410, 80], [404, 118], [432, 146], [486, 160], [514, 190], [508, 226], [470, 246], [428, 246], [398, 224]];
 const path = pts => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' ');
 const LINES = [R_BOWL, R_LEG, S_CURVE];
 const LINKS = [
   { name: 'GitHub', href: GITHUB, at: R_BOWL[1], side: 'l' },
   { name: 'LinkedIn', href: LINKEDIN, at: R_BOWL[0], side: 'l' },
   { name: 'Resume', href: RESUME, at: S_CURVE[0], side: 'r' },
-  { name: 'Email', href: `mailto:${EMAIL}`, at: S_CURVE[6], side: 'r' }
+  { name: 'Email', href: `mailto:${EMAIL}`, at: S_CURVE[8], side: 'r' }
 ];
 const taken = new Set(LINKS.map(l => l.at.join()));
 const SMALL = [...R_BOWL, R_LEG[1], ...S_CURVE].filter(p => !taken.has(p.join()));
 
+// a fixed scatter of faint background stars, kept clear of nothing in particular: they sit under the lines
+const FIELD = (() => {
+  let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  return Array.from({ length: 64 }, () => ({ x: +(r() * W).toFixed(1), y: +(r() * H).toFixed(1), r: +(0.5 + r() * 1.1).toFixed(2), o: +(0.18 + r() * 0.5).toFixed(2) }));
+})();
+// four pointed sparkle, 20 units across, centred on 0,0
+const SPARK = 'M0 -10 C1.4 -2.4 2.4 -1.4 10 0 C2.4 1.4 1.4 2.4 0 10 C-1.4 2.4 -2.4 1.4 -10 0 C-2.4 -1.4 -1.4 -2.4 0 -10Z';
+
 export default function Constellation() {
   const { motionOn } = usePrefs();
   const ref = useRef(null);
-  const [on, setOn] = useState(!motionOn);
+  const [on, setOn] = useState(!motionOn), [vis, setVis] = useState(false);
   useEffect(() => {
-    if (!motionOn) { setOn(true); return undefined; }
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setOn(true); io.disconnect(); } }, { threshold: 0.4 });
+    if (!motionOn) { setOn(true); setVis(false); return undefined; }
+    const io = new IntersectionObserver(([e]) => { setVis(e.isIntersecting); if (e.intersectionRatio >= 0.35) setOn(true); }, { threshold: [0, 0.35] });
     io.observe(ref.current);
     return () => io.disconnect();
   }, [motionOn]);
   return (
-    <nav className={`cons${on ? ' on' : ''}`} ref={ref} aria-label="Find me">
+    <nav className={`cons${on ? ' on' : ''}${vis ? ' vis' : ''}`} ref={ref} aria-label="Find me">
       <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-        {LINES.map((pts, i) => <path key={i} className="cons-line" d={path(pts)} pathLength="1" style={{ '--d': `${i * 0.5}s` }} />)}
-        {SMALL.map(([x, y], i) => <circle key={i} className="cons-pt" cx={x} cy={y} r="2.6" style={{ '--d': `${0.3 + i * 0.09}s` }} />)}
+        <g className="cons-field">{FIELD.map((f, i) => <circle key={i} cx={f.x} cy={f.y} r={f.r} opacity={f.o} />)}</g>
+        {/* chart furniture: two faint rings and an hour line, like an old star atlas */}
+        <g className="cons-chart">
+          <ellipse cx="360" cy="150" rx="318" ry="128" />
+          <ellipse cx="360" cy="150" rx="196" ry="208" />
+          <path d="M24 150 H696" />
+        </g>
+        {LINES.map((pts, i) => <path key={i} className="cons-line" d={path(pts)} pathLength="1" style={{ '--d': `${0.15 + i * 0.5}s` }} />)}
+        {SMALL.map(([x, y], i) => <circle key={i} className="cons-pt" cx={x} cy={y} r={i % 3 ? 2.1 : 2.9} style={{ '--d': `${0.3 + i * 0.07}s` }} />)}
       </svg>
+      <span className="cons-cap tl" aria-hidden="true">Constellation R · S</span>
+      <span className="cons-cap br" aria-hidden="true">Four stars are links</span>
       <ul>
         {LINKS.map((l, i) => (
           <li key={l.name}>
-            <a className={`cons-star ${l.side}`} href={l.href} style={{ left: `${l.at[0] / W * 100}%`, top: `${l.at[1] / H * 100}%`, '--d': `${0.2 + i * 0.25}s` }}
+            <a className={`cons-star ${l.side}`} href={l.href} style={{ left: `${l.at[0] / W * 100}%`, top: `${l.at[1] / H * 100}%`, '--d': `${0.5 + i * 0.3}s`, '--tw': `${-i * 1.3}s` }}
               {...(l.href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>
-              <span className="cons-dot" aria-hidden="true" />
-              <span className="cons-name">{l.name}</span>
+              <span className="cons-halo" aria-hidden="true" />
+              <svg className="cons-spark" viewBox="-12 -12 24 24" aria-hidden="true"><path d={SPARK} /></svg>
+              <span className="cons-name">{l.name}<i aria-hidden="true">↗</i></span>
             </a>
           </li>
         ))}

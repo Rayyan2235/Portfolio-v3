@@ -620,12 +620,6 @@ html.still .ema-board { animation: none; }
   70% { opacity: 0; transform: scaleX(-1) translate(-70vw, -50vh) scale(.3); } 71% { transform: scaleX(-1) translate(30vw, 20vh) scale(.3); opacity: 0; } 100% { transform: scaleX(-1); opacity: 1; } }
 html.still .ct-crane svg { animation: none !important; }
 @media (max-width: 640px) { .ct-crane { right: 5%; } }
-.csky-mist i { position: absolute; height: clamp(14px, 1.6vw, 22px); border-radius: 999px; background: var(--mist); will-change: transform; animation: csky-drift 38s ease-in-out infinite alternate; }
-.csky-mist .m0 { left: -6%; top: 22%; width: 38%; } .csky-mist .m1 { right: -8%; top: 30%; width: 34%; animation-duration: 46s; animation-direction: alternate-reverse; }
-.csky-mist .m2 { left: 8%; bottom: calc(clamp(150px, 19vw, 270px) + clamp(90px, 12vw, 200px)); width: 30%; animation-duration: 52s; }
-.csky-mist .m3 { right: 4%; bottom: calc(clamp(150px, 19vw, 270px) + clamp(60px, 9vw, 150px)); width: 36%; animation-duration: 42s; animation-direction: alternate-reverse; }
-.csky-mist .m4 { left: 30%; bottom: calc(clamp(150px, 19vw, 270px) + clamp(20px, 4vw, 70px)); width: 44%; animation-duration: 58s; }
-@keyframes csky-drift { to { transform: translateX(9vw); } }
 .csky-stars { position: absolute; inset: 0 0 40% 0; opacity: .85;
   background-image: radial-gradient(1.4px 1.4px at 12% 18%, #fff 99%, transparent), radial-gradient(1px 1px at 27% 8%, #fff 99%, transparent),
     radial-gradient(1.6px 1.6px at 41% 26%, #fff 99%, transparent), radial-gradient(1px 1px at 63% 12%, #fff 99%, transparent),
@@ -636,12 +630,10 @@ html.still .ct-crane svg { animation: none !important; }
 @keyframes csky-twinkle { to { opacity: .45; } }
 .csky-storm { position: absolute; inset: 0; } .csky-storm canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .csky .mtn-birds { position: absolute; inset: 6% 0 50% 0; }
-html.still .csky-mist i, html.still .csky-stars { animation: none; }
-@media (max-width: 640px) { .csky-mist .m0, .csky-mist .m1 { width: 60%; } }
+html.still .csky-stars { animation: none; }
 .close .mail code { color: #1b2433; }
 .close svg.waves { margin-top: clamp(170px, 20vw, 300px); }
 .csky-land { bottom: calc(clamp(120px, 14vw, 200px) * .56); height: clamp(190px, 24vw, 360px); }
-.csky-mist .m2, .csky-mist .m3, .csky-mist .m4 { display: none; }
 
 /* frame budget: no blur behind the fixed nav (it re-blurs every scrolled frame), no animated filters */
 .nav { background: rgba(255, 252, 246, .97); }
@@ -898,24 +890,74 @@ html.still .st-chochin.lit, html.still .close .sunwrap.set { animation: none; }
 /* Lenis: the library's own stylesheet is imported in main.jsx; this keeps CSS smooth scrolling from fighting it */
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 
-/* constellation: the contact links as stars joined into R and S (after alicechen.art's closing sky). One SVG and
-   four links, drawn once when it scrolls into view; it takes the section's text colour, so ink by day, starlight by night */
-.cons { position: relative; width: min(640px, 100%); aspect-ratio: 640 / 260; margin-top: 10px; color: var(--txt); }
-.cons svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+/* constellation: the contact links as a star chart that spells R and S (after alicechen.art's closing sky). A framed
+   panel of night, one SVG and four links. The lines draw once; afterwards only the four link stars twinkle, by
+   transform and opacity, and only while the panel is on screen. At night the panel opens onto the real sky. */
+.cons { position: relative; width: min(760px, 100%); aspect-ratio: 720 / 300; margin-top: 14px; border-radius: 22px; overflow: hidden; color: #f4efe4; text-align: left;
+  background: linear-gradient(180deg, #0a1330 0%, #13214a 62%, #1b2c58 100%); box-shadow: 0 0 0 1px rgba(244, 239, 228, .14), 0 26px 50px -30px rgba(8, 14, 34, .75); }
+.cons::before { content: ""; position: absolute; inset: 8px; border-radius: 15px; border: 1px solid rgba(244, 239, 228, .13); pointer-events: none; }
+.close-night .cons { background: none; box-shadow: none; }
+.cons > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cons ul { list-style: none; margin: 0; padding: 0; }
-.cons-line { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: .5; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.8s cubic-bezier(.4, 0, .2, 1) var(--d, 0s); }
-.cons-pt { fill: currentColor; opacity: 0; transition: opacity .6s ease var(--d, 0s); }
+.cons-field circle, .cons-pt { fill: currentColor; }
+.cons-chart * { fill: none; stroke: currentColor; stroke-width: .7; stroke-dasharray: 2 7; opacity: .17; }
+.cons-line { fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; opacity: .62; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.9s cubic-bezier(.4, 0, .2, 1) var(--d, 0s); }
+.cons-pt { opacity: 0; transition: opacity .6s ease var(--d, 0s); }
 .cons.on .cons-line { stroke-dashoffset: 0; }
-.cons.on .cons-pt { opacity: .85; }
-.cons-star { position: absolute; width: 0; height: 0; color: inherit; text-decoration: none; opacity: 0; transition: opacity .7s ease var(--d, 0s); }
+.cons.on .cons-pt { opacity: .9; }
+.cons-cap { position: absolute; font: 400 10.5px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; opacity: .55; }
+.cons-cap.tl { left: 24px; top: 21px; } .cons-cap.br { right: 24px; bottom: 20px; }
+.cons-star { position: absolute; width: 0; height: 0; color: inherit; text-decoration: none; opacity: 0; transition: opacity .8s ease var(--d, 0s); }
 .cons.on .cons-star { opacity: 1; }
-.cons-dot { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; transition: scale .18s cubic-bezier(.16, 1, .3, 1);
-  background: radial-gradient(circle, currentColor 0 11%, color-mix(in srgb, currentColor 42%, transparent) 17%, color-mix(in srgb, currentColor 13%, transparent) 38%, transparent 64%); }
-.cons-name { position: absolute; top: -.72em; white-space: nowrap; padding: 2px 4px; border-radius: 6px; font: 600 clamp(15px, 1.9vw, 21px)/1.4 var(--display); letter-spacing: -.01em;
+.cons-halo { position: absolute; left: -27px; top: -27px; width: 54px; height: 54px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 244, 214, .5) 0, rgba(190, 210, 255, .2) 30%, rgba(190, 210, 255, 0) 66%); }
+.cons-spark { position: absolute; left: -13px; top: -13px; width: 26px; height: 26px; fill: #fff6dc; transition: rotate .4s cubic-bezier(.16, 1, .3, 1), scale .25s cubic-bezier(.16, 1, .3, 1); }
+.cons.vis .cons-spark { animation: cons-tw 4.6s ease-in-out var(--tw, 0s) infinite alternate; }
+@keyframes cons-tw { from { opacity: .7; scale: .84; } to { opacity: 1; scale: 1.08; } }
+.cons-name { position: absolute; top: -.82em; white-space: nowrap; padding: 1px 6px; border-radius: 6px; font: 500 12.5px/1.6 var(--mono); letter-spacing: .14em; text-transform: uppercase;
   text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 5px; transition: text-decoration-color .18s; }
+.cons-name i { display: inline-block; font-style: normal; margin-left: 6px; opacity: .6; transition: translate .18s cubic-bezier(.16, 1, .3, 1), opacity .18s; }
 .cons-star.l .cons-name { right: 20px; } .cons-star.r .cons-name { left: 20px; }
-.cons-star:hover .cons-dot, .cons-star:focus-visible .cons-dot { scale: 1.3; }
+.cons-star:hover .cons-spark, .cons-star:focus-visible .cons-spark { animation: none; rotate: 45deg; scale: 1.4; }
 .cons-star:hover .cons-name, .cons-star:focus-visible .cons-name { text-decoration-color: currentColor; }
+.cons-star:hover .cons-name i, .cons-star:focus-visible .cons-name i { translate: 2px -2px; opacity: 1; }
 .cons-star:focus-visible { outline: none; } .cons-star:focus-visible .cons-name { outline: 2px solid currentColor; outline-offset: 2px; }
-@media (max-width: 640px) { .cons-star.l .cons-name { right: 15px; } .cons-star.r .cons-name { left: 15px; } .cons-dot { left: -18px; top: -18px; width: 36px; height: 36px; } }
+@media (max-width: 640px) {
+  .cons { border-radius: 16px; } .cons::before { inset: 5px; border-radius: 12px; }
+  .cons-cap { font-size: 8px; letter-spacing: .12em; } .cons-cap.tl { left: 14px; top: 13px; } .cons-cap.br { right: 14px; bottom: 12px; }
+  .cons-name { font-size: 10px; letter-spacing: .06em; padding: 1px 3px; } .cons-name i { display: none; }
+  .cons-star.l .cons-name { right: 11px; } .cons-star.r .cons-name { left: 11px; }
+  .cons-halo { left: -17px; top: -17px; width: 34px; height: 34px; } .cons-spark { left: -8px; top: -8px; width: 16px; height: 16px; }
+}
 html.still .cons-line, html.still .cons-pt, html.still .cons-star { transition: none; }
+
+/* folded paper clouds in the Contact sky (alicechen.art's low poly clouds, laid flat): lit facets above, shaded below */
+.close { --c1: #fffaf0; --c2: #ffe9cf; --c3: #f7cfae; --c4: #ecb79c; }
+.close-day { --c1: #ffffff; --c2: #eef4f9; --c3: #d6e1ec; --c4: #c3d1e0; }
+.close-dusk { --c1: #f3bfae; --c2: #dd9aa0; --c3: #a96f91; --c4: #835882; }
+.close-night { --c1: #34487c; --c2: #293b6b; --c3: #1f2e59; --c4: #18244a; }
+.close-storm { --c1: #6b7480; --c2: #59616c; --c3: #474e58; --c4: #3a4049; }
+.pcl { position: absolute; inset: 0; }
+.pcl-c { position: absolute; display: block; overflow: visible; will-change: transform; animation: pcl-drift 74s ease-in-out infinite alternate; }
+.pcl-c polygon { stroke-width: .35; stroke-linejoin: round; }
+.pcl-c .f1 { fill: var(--c1); stroke: var(--c1); } .pcl-c .f2 { fill: var(--c2); stroke: var(--c2); }
+.pcl-c .f3 { fill: var(--c3); stroke: var(--c3); } .pcl-c .f4 { fill: var(--c4); stroke: var(--c4); }
+.pcl-c.k0 { left: -7%; top: 12px; width: 30%; aspect-ratio: 100 / 60; }
+.pcl-c.k1 { right: -8%; top: 64px; width: 27%; aspect-ratio: 100 / 58; animation-duration: 92s; animation-direction: alternate-reverse; }
+.pcl-c.k2 { left: 3%; top: 430px; width: 15%; aspect-ratio: 100 / 56; opacity: .9; animation-duration: 104s; animation-direction: alternate-reverse; }
+.pcl-c.k3 { right: 4%; top: 560px; width: 12%; aspect-ratio: 100 / 56; opacity: .85; animation-duration: 84s; }
+@keyframes pcl-drift { to { transform: translateX(4.5vw); } }
+@media (max-width: 760px) { .pcl-c.k0 { left: -20%; top: 4px; width: 60%; } .pcl-c.k1 { right: -24%; top: 96px; width: 54%; } .pcl-c.k2, .pcl-c.k3 { display: none; } }
+
+/* aurora over the ridges at night (alicechen.art's closing sky, flat): each curtain carries its own ray mask, so
+   swaying it is a transform and nothing repaints */
+.aur { position: absolute; left: 0; right: 0; bottom: calc(clamp(120px, 14vw, 200px) * .56 + clamp(110px, 13vw, 210px)); height: clamp(170px, 24vw, 360px); overflow: hidden; }
+.aur i { position: absolute; top: 0; bottom: 0; left: -20%; width: 140%; will-change: transform, opacity; animation: aur-sway 17s ease-in-out infinite alternate;
+  background: linear-gradient(to top, rgba(40, 200, 150, 0) 0%, rgba(52, 214, 160, .4) 20%, rgba(70, 190, 200, .2) 52%, rgba(90, 150, 230, 0) 100%);
+  -webkit-mask-image: repeating-linear-gradient(90deg, transparent 0, #000 1.2%, transparent 3.1%, #000 4.4%, transparent 7.2%); mask-image: repeating-linear-gradient(90deg, transparent 0, #000 1.2%, transparent 3.1%, #000 4.4%, transparent 7.2%); }
+.aur .a1 { top: 22%; animation-duration: 24s; animation-direction: alternate-reverse;
+  -webkit-mask-image: repeating-linear-gradient(90deg, transparent 0, #000 2.4%, transparent 5%, #000 6.1%, transparent 11.5%); mask-image: repeating-linear-gradient(90deg, transparent 0, #000 2.4%, transparent 5%, #000 6.1%, transparent 11.5%); }
+.aur .a2 { top: 40%; animation-duration: 31s;
+  background: linear-gradient(to top, rgba(40, 200, 150, 0) 0%, rgba(80, 220, 190, .34) 26%, rgba(120, 150, 240, .16) 60%, rgba(120, 150, 240, 0) 100%);
+  -webkit-mask-image: repeating-linear-gradient(90deg, transparent 0, #000 3.8%, transparent 8%, #000 9.6%, transparent 17%); mask-image: repeating-linear-gradient(90deg, transparent 0, #000 3.8%, transparent 8%, #000 9.6%, transparent 17%); }
+@keyframes aur-sway { from { transform: translateX(-4%); opacity: .35; } to { transform: translateX(4%); opacity: 1; } }
+html.still .pcl-c, html.still .aur i, html.still .cons-spark { animation: none; }

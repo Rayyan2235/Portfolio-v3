@@ -11,6 +11,7 @@ import { usePrefs } from '../prefs.jsx';
 import { resolveSky } from '../sky.js';
 import { InkLand, SkyCrane } from './InkLand.jsx';
 import Constellation from './Constellation.jsx';
+import { PaperClouds, Aurora } from './PaperSky.jsx';
 import { secret } from './Secrets.jsx';
 import { featured, scraps, experience, EMAIL, GITHUB } from '../data.js';
 
@@ -299,14 +300,16 @@ export function Contact({ toast }) {
 }
 
 // The last view, painted like a print: the sky of the moment, the sun (or the moon) rising over an ink landscape,
-// mist bands drifting across the ridges; stars at night, rain and lightning in a storm, birds by day.
+// folded paper clouds drifting above the ridges; stars and an aurora at night, rain and lightning in a storm,
+// birds by day.
 function ContactSky({ mode, motionOn, sound }) {
   return (
     <div className="csky" aria-hidden="true">
       {mode === 'night' && <span className="csky-stars" />}
+      {mode === 'night' && <Aurora />}
       {motionOn && mode === 'storm' && <div className="csky-storm"><Storm sound={sound} /></div>}
       {motionOn && (mode === 'dawn' || mode === 'day' || mode === 'dusk') && <SkyFlock crane={mode !== 'day'} />}
-      <div className="csky-mist">{[0, 1, 2, 3, 4].map(i => <i key={i} className={`m${i}`} />)}</div>
+      <PaperClouds />
       <InkLand />
     </div>
   );
