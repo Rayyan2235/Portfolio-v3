@@ -54,14 +54,14 @@ export function Preloader() {
 
 // Smooth wheel scrolling for mouse wheels on desktop (touch keeps native scrolling). Lenis runs inside motion's own
 // frame loop, in its setup step, so each frame the scroll moves first and every scroll linked animation reads the new
-// position in the same frame: one loop, no extra layout. A slower wheel and a softer glide give the sticky chapters
-// time to be seen. Panels that scroll on their own (the project drawer, the command menu, the Secrets panel) carry
+// position in the same frame: one loop, no extra layout. The wheel runs a little under native speed with a short
+// glide: quick enough that pinned sections answer each notch, soft enough that the chapters still read. Panels that scroll on their own (the project drawer, the command menu, the Secrets panel) carry
 // data-lenis-prevent so the wheel scrolls them, not the page behind. Scripted scrolls go through scroll.js.
 export function SmoothScroll() {
   const { motionOn } = usePrefs();
   useEffect(() => {
     if (!motionOn || !finePointer()) return undefined;
-    const lenis = new Lenis({ autoRaf: false, lerp: 0.085, wheelMultiplier: 0.7, smoothWheel: true, syncTouch: false });
+    const lenis = new Lenis({ autoRaf: false, lerp: 0.1, wheelMultiplier: 0.85, smoothWheel: true, syncTouch: false });
     const update = ({ timestamp }) => lenis.raf(timestamp);
     frame.setup(update, true);
     setLenis(lenis);
