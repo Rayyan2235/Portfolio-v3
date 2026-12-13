@@ -16,7 +16,7 @@ import { Preloader, SmoothScroll, ToolWave } from './components/Flourish.jsx';
 import { KamonTop } from './components/Charms.jsx';
 import { NameRoll } from './components/Flow.jsx';
 import { SectionCounter } from './components/Craft.jsx';
-import { HeroText, Statement, Work, Experience, Contact, Footer } from './components/Sections.jsx';
+import { HeroText, Glance, Statement, Work, Experience, Contact, Footer } from './components/Sections.jsx';
 import { ZoomPrints } from './components/Immerse.jsx';
 
 function Page() {
@@ -35,10 +35,11 @@ function Page() {
       <main>
         <StoryIntro />
         <ScrollExpandHero><GreatWaveHero><HeroText /></GreatWaveHero></ScrollExpandHero>
-        <Statement />
+        <Glance />
         <Experience />
         <ToolWave />
         <Work />
+        <Statement />
         <Hobbies />
         <Gallery />
         <ZoomPrints />

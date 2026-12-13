@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react';
+import { AnimatePresence, motion, useInView, useScroll, useTransform } from 'motion/react';
 import MountainSky from './MountainSky.jsx';
 import { Typewriter, Counted } from './TextMotion.jsx';
 import { Hanko } from './Charms.jsx';
@@ -14,6 +14,8 @@ import Constellation from './Constellation.jsx';
 import { PaperClouds, Aurora } from './PaperSky.jsx';
 import { secret } from './Secrets.jsx';
 import { featured, scraps, experience, EMAIL, GITHUB } from '../data.js';
+import { demo } from '../demos.js';
+import { scrollToY } from '../scroll.js';
 
 const head = { initial: { opacity: 0, y: 16 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: '-80px' }, transition: { duration: 0.6, ease: [0.2, 0.8, 0.2, 1] } };
 
@@ -34,9 +36,9 @@ export function HeroText() {
         <h1 id="hero-title" aria-label="I build AI agents that hold steady in a storm."><span aria-hidden="true">I build </span><Typewriter className="rt-hero" phrases={HERO_PHRASES} /></h1>
       </div>
       <nav className="idx" aria-label="Sections">
-        <a href="#work" data-go="work"><span>01</span>Work</a>
-        <a href="#experience" data-go="experience"><span>02</span>Experience</a>
-        <a href="#contact" data-go="contact"><span>03</span>Contact</a>
+        <a className="go" href="#work" data-go="work">See my work <span aria-hidden="true">→</span></a>
+        <a className="go" href="#experience" data-go="experience">Experience <span aria-hidden="true">→</span></a>
+        <a href="#contact" data-go="contact">Contact</a>
       </nav>
     </>
   );
@@ -74,11 +76,56 @@ export function Statement() {
   );
 }
 
+// The short version, straight under the hero: the latest three roles and the three featured builds, each row a
+// link that glides down to its full section. Everything here is read from data.js, so it never drifts from the page.
+const glide = id => e => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  e.preventDefault();
+  scrollToY(el.getBoundingClientRect().top + scrollY, { smooth: true });
+};
+const splitRole = title => { const cut = title.lastIndexOf(', '); return cut > 0 ? [title.slice(0, cut), title.slice(cut + 2)] : [title, '']; };
+
+export function Glance() {
+  const cols = [
+    { id: 'experience', title: 'Experience', all: `All ${experience.length} roles`,
+      rows: experience.slice(0, 3).map(([when, title]) => { const [role, org] = splitRole(title); return { big: org || role, small: org ? role : '', tag: when }; }) },
+    { id: 'work', title: 'Projects', all: `All ${featured.length + scraps.length} projects`,
+      rows: featured.map(f => ({ big: f.name, small: f.line, tag: f.meta })) }
+  ];
+  return (
+    <section className="glance" aria-labelledby="glance-title">
+      <div className="wrap">
+        <motion.div className="head" {...head}><span className="label">At a glance</span><h2 id="glance-title">The short version</h2></motion.div>
+        <div className="gl-grid">
+          {cols.map(c => (
+            <motion.div className="gl-col" key={c.id} {...head}>
+              <h3>{c.title}</h3>
+              <ol>
+                {c.rows.map((r, i) => (
+                  <li key={r.big}>
+                    <a href={`#${c.id}`} onClick={glide(c.id)}>
+                      <span className="gl-no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                      <span className="gl-main"><b>{r.big}</b>{r.small && <span>{r.small}</span>}</span>
+                      <span className="gl-tag">{r.tag}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+              <a className="gl-all" href={`#${c.id}`} onClick={glide(c.id)}>{c.all} <span aria-hidden="true">↓</span></a>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 // Every project in one list: the featured three first, then the smaller builds, then a last card that points to
 // everything else on GitHub.
 const projects = [
-  ...featured.map(f => ({ ...f, featured: true, blurb: f.text.split('. ')[0] + '.' })),
-  ...scraps.map(s => ({ name: s.name, meta: s.year, text: s.text || s.result, blurb: s.result, stack: s.stack || [], spec: [], url: s.url })),
+  ...featured.map(f => ({ ...f, ...demo(f.name), featured: true, blurb: f.text.split('. ')[0] + '.' })),
+  ...scraps.map(s => ({ name: s.name, ...demo(s.name), meta: s.year, text: s.text || s.result, blurb: s.result, stack: s.stack || [], spec: [], url: s.url })),
   { name: 'More on GitHub', meta: 'Everything else', blurb: 'Notebooks, experiments, coursework and whatever I am building this week.', stack: [], spec: [], url: GITHUB, more: true }
 ];
 
@@ -96,6 +143,7 @@ function Drawer({ p, i, onClose }) {
           </button>
         </div>
         <h3 id="dr-title">{p.name}</h3>
+        {p.video && <video className="dr-vid" src={p.video} poster={p.poster} controls muted loop playsInline preload="metadata" aria-label={`${p.name} demo video`} />}
         <p className="dr-text">{p.text}</p>
         {p.spec.length > 0 && (
           <div className="spec">
@@ -143,7 +191,13 @@ function useIsPhone() {
   return phone;
 }
 
-function DeckCard({ p, i, n, prog, phone, onOpen }) {
+function DeckCard({ p, i, n, prog, phone, near, onOpen }) {
+  // the demo: it plays while the pointer is on the card and rewinds when it leaves; the button does the same for
+  // touch and keyboard. Nothing is fetched until the deck is near the screen.
+  const vid = useRef(null);
+  const [playing, setPlaying] = useState(false);
+  const play = () => { const v = vid.current; if (v) v.play().then(() => setPlaying(true), () => {}); };
+  const stop = () => { const v = vid.current; if (v) { v.pause(); v.currentTime = 0; } setPlaying(false); };
   const [bg, fg] = DECK_INK[i % DECK_INK.length];
   const [speed, angle] = DECK_MOVE[i % DECK_MOVE.length];
   // desktop: drift and tilt with the whole deck's progress
@@ -160,13 +214,19 @@ function DeckCard({ p, i, n, prog, phone, onOpen }) {
   return (
     <motion.li className={`dcard${p.more ? ' dc-more' : ''}`} style={{ x, rotate, y, scale, '--bg': bg, '--fg': fg, zIndex: i + 1 }}>
       {/* a soft light follows the pointer across the card (after React Bits' Spotlight Card) */}
-      <div className="dc-inner" onPointerMove={e => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`); e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`); }}>
-        <div className="dc-shot">
-          {p.img ? <img src={p.img} alt={`${p.name} screenshot`} loading="lazy" /> : <span className="dc-mono" aria-hidden="true">{p.more ? "+" : p.name.slice(0, 1)}</span>}
+      <div className="dc-inner" onPointerMove={e => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`); e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`); }}
+        onPointerEnter={e => { if (p.video && e.pointerType === 'mouse') play(); }} onPointerLeave={e => { if (p.video && e.pointerType === 'mouse') stop(); }}>
+        <div className={`dc-shot${p.video ? ' has-vid' : ''}${playing ? ' playing' : ''}`}>
+          {p.video ? <video ref={vid} src={near ? (p.poster ? p.video : `${p.video}#t=0.1`) : undefined} poster={p.poster} muted loop playsInline preload={p.poster ? 'none' : 'metadata'} aria-label={`${p.name} demo video`} />
+            : p.img ? <img src={p.img} alt={`${p.name} screenshot`} loading="lazy" /> : <span className="dc-mono" aria-hidden="true">{p.more ? "+" : p.name.slice(0, 1)}</span>}
+          {p.video && <button type="button" className="dc-play" onClick={() => (playing ? stop() : play())} aria-pressed={playing}>
+            <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">{playing ? <path d="M1.5 1h2.5v8H1.5zM6 1h2.5v8H6z" /> : <path d="M2 .8l7 4.2-7 4.2z" />}</svg>{playing ? 'Pause' : 'Play demo'}
+          </button>}
           {p.featured && <span className="dc-seal">Featured</span>}
         </div>
         <span className="dc-meta">{String(i + 1).padStart(2, '0')} · {p.meta}</span>
         <h3>{p.name}</h3>
+        {p.line && <p className="dc-line">{p.line}</p>}
         <p>{p.blurb}</p>
         {p.stack.length > 0 && <span className="dc-tags">{p.stack.slice(0, 3).map(s => <span key={s}>{s}</span>)}</span>}
         <span className="dc-btns">
@@ -190,24 +250,26 @@ export function Work() {
   // keyframes only inside the range, and past it the browser eased the hint back in, so it never left
   const hint = useTransform(prog, v => Math.max(0, 1 - v / 0.08));
   const n = projects.length;
+  const near = useInView(ref, { margin: '900px 0px', once: true });
+  const demos = projects.filter(p => p.video).length;
   return (
     <section className="work" id="work" aria-labelledby="work-title">
       <div className="wrap">
-        <motion.div className="head" {...head}><span className="label"><Hanko n="02" />Work</span><h2 id="work-title">What I have built</h2></motion.div>
+        <motion.div className="head" {...head}><span className="label"><Hanko n="02" />Work</span><h2 id="work-title">What I have built</h2>{demos > 0 && <p className="head-sub">Hover a card to watch its demo.</p>}</motion.div>
       </div>
       {motionOn ? (
         <div className="deck" ref={ref} style={{ '--n': n }}>
           <div className="deck-stage">
             <CherryBackdrop />
             <motion.ul className="deck-list" style={{ x: listX }} aria-label={`${n} projects`}>
-              {projects.map((p, i) => <DeckCard key={p.name} p={p} i={i} n={n} prog={prog} phone={phone} onOpen={() => setOpen(i)} />)}
+              {projects.map((p, i) => <DeckCard key={p.name} p={p} i={i} n={n} prog={prog} phone={phone} near={near} onOpen={() => setOpen(i)} />)}
             </motion.ul>
             <motion.span className="deck-hint" style={{ opacity: hint }}>{n - 1} projects · keep scrolling</motion.span>
           </div>
         </div>
       ) : (
         <ul className="deck-still wrap">
-          {projects.map((p, i) => <DeckCard key={p.name} p={p} i={i} n={n} prog={prog} phone={false} onOpen={() => setOpen(i)} />)}
+          {projects.map((p, i) => <DeckCard key={p.name} p={p} i={i} n={n} prog={prog} phone={false} near onOpen={() => setOpen(i)} />)}
         </ul>
       )}
       <AnimatePresence>{open >= 0 && <Drawer p={projects[open]} i={open} onClose={() => setOpen(-1)} />}</AnimatePresence>
@@ -230,8 +292,7 @@ function ExpPath() {
 }
 
 function ExpScroll({ i, when, title, body }) {
-  const cut = title.lastIndexOf(', ');
-  const role = cut > 0 ? title.slice(0, cut) : title, org = cut > 0 ? title.slice(cut + 2) : '';
+  const [role, org] = splitRole(title);
   const spot = e => {
     const r = e.currentTarget.getBoundingClientRect();
     e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);

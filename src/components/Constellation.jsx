@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePrefs } from '../prefs.jsx';
-import { EMAIL, GITHUB, LINKEDIN, RESUME } from '../data.js';
+import { EMAIL, GITHUB, LINKEDIN, RESUME, facts } from '../data.js';
 
 // The contact links as a star chart, after the closing sky of alicechen.art, where four stars of her initials are
 // the links. Hers is drawn in three.js; this is a framed panel of night with one SVG and four plain links, so it
@@ -18,7 +18,10 @@ const LINKS = [
   { name: 'Resume', href: RESUME, at: S_CURVE[0], side: 'r' },
   { name: 'Email', href: `mailto:${EMAIL}`, at: S_CURVE[8], side: 'r' }
 ];
-const taken = new Set(LINKS.map(l => l.at.join()));
+// gold stars: one per fun fact in data.js, on points of the letters the links do not use, spread across R and S
+const FACT_AT = [R_BOWL[3], S_CURVE[6], R_LEG[1], S_CURVE[3], S_CURVE[11], R_BOWL[5]];
+const FACTS = facts.slice(0, FACT_AT.length).map((text, i) => ({ text, at: FACT_AT[i] }));
+const taken = new Set([...LINKS, ...FACTS].map(l => l.at.join()));
 const SMALL = [...R_BOWL, R_LEG[1], ...S_CURVE].filter(p => !taken.has(p.join()));
 
 // a fixed scatter of faint background stars, kept clear of nothing in particular: they sit under the lines
@@ -33,6 +36,7 @@ export default function Constellation() {
   const { motionOn } = usePrefs();
   const ref = useRef(null);
   const [on, setOn] = useState(!motionOn), [vis, setVis] = useState(false);
+  const [fact, setFact] = useState(-1);
   useEffect(() => {
     if (!motionOn) { setOn(true); setVis(false); return undefined; }
     const io = new IntersectionObserver(([e]) => { setVis(e.isIntersecting); if (e.intersectionRatio >= 0.35) setOn(true); }, { threshold: [0, 0.35] });
@@ -40,6 +44,7 @@ export default function Constellation() {
     return () => io.disconnect();
   }, [motionOn]);
   return (
+    <div className="cons-wrap">
     <nav className={`cons${on ? ' on' : ''}${vis ? ' vis' : ''}`} ref={ref} aria-label="Find me">
       <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
         <g className="cons-field">{FIELD.map((f, i) => <circle key={i} cx={f.x} cy={f.y} r={f.r} opacity={f.o} />)}</g>
@@ -53,7 +58,7 @@ export default function Constellation() {
         {SMALL.map(([x, y], i) => <circle key={i} className="cons-pt" cx={x} cy={y} r={i % 3 ? 2.1 : 2.9} style={{ '--d': `${0.3 + i * 0.07}s` }} />)}
       </svg>
       <span className="cons-cap tl" aria-hidden="true">Constellation R · S</span>
-      <span className="cons-cap br" aria-hidden="true">Four stars are links</span>
+      <span className="cons-cap br" aria-hidden="true">{FACTS.length ? 'Gold stars hold a fun fact' : 'Four stars are links'}</span>
       <ul>
         {LINKS.map((l, i) => (
           <li key={l.name}>
@@ -66,6 +71,21 @@ export default function Constellation() {
           </li>
         ))}
       </ul>
+      {FACTS.map((f, i) => (
+        <button key={i} type="button" className={`cons-fact${fact === i ? ' sel' : ''}`} aria-label={`Fun fact ${i + 1}`} aria-pressed={fact === i}
+          style={{ left: `${f.at[0] / W * 100}%`, top: `${f.at[1] / H * 100}%`, '--d': `${1.6 + i * 0.25}s`, '--tw': `${-0.7 - i * 1.1}s` }}
+          onClick={() => setFact(i)} onFocus={() => setFact(i)} onPointerEnter={e => { if (e.pointerType === 'mouse') setFact(i); }}>
+          <span className="cons-halo" aria-hidden="true" />
+          <svg className="cons-spark" viewBox="-12 -12 24 24" aria-hidden="true"><path d={SPARK} /></svg>
+        </button>
+      ))}
     </nav>
+    {FACTS.length > 0 && (
+      <p className="cons-out" aria-live="polite">
+        <svg viewBox="-12 -12 24 24" aria-hidden="true"><path d={SPARK} /></svg>
+        <span key={fact}>{fact >= 0 ? FACTS[fact].text : 'Pick a gold star for a fun fact.'}</span>
+      </p>
+    )}
+    </div>
   );
 }
