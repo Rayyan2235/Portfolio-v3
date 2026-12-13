@@ -58,7 +58,7 @@ export default function Constellation() {
         {LINKS.map((l, i) => (
           <li key={l.name}>
             <a className={`cons-star ${l.side}`} href={l.href} style={{ left: `${l.at[0] / W * 100}%`, top: `${l.at[1] / H * 100}%`, '--d': `${0.5 + i * 0.3}s`, '--tw': `${-i * 1.3}s` }}
-              {...(l.href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>
+              {...(/^http|\.pdf$/.test(l.href) ? { target: '_blank', rel: 'noreferrer' } : {})}>
               <span className="cons-halo" aria-hidden="true" />
               <svg className="cons-spark" viewBox="-12 -12 24 24" aria-hidden="true"><path d={SPARK} /></svg>
               <span className="cons-name">{l.name}<i aria-hidden="true">↗</i></span>

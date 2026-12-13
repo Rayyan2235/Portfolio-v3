@@ -2,7 +2,7 @@
 export const EMAIL = 'rayyan2235@gmail.com';
 export const GITHUB = 'https://github.com/Rayyan2235';
 export const LINKEDIN = 'https://www.linkedin.com/in/rayyan-syed-5a846725a/';
-export const RESUME = '#'; // [RESUME PDF]
+export const RESUME = '/Rayyan-Syed-Resume.pdf'; // served from public/
 
 export const featured = [
   {
