@@ -1,6 +1,4 @@
-<p align="center">
-  <img src="public/art/crane-ink.jpg" alt="Ink painting of a crane in flight, after Kano Chikanobu" width="520">
-</p>
+
 
 <h1 align="center">Rayyan Syed · Portfolio v3</h1>
 
