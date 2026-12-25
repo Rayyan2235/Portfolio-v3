@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { SECRETS, read } from './Secrets.jsx';
+import { useScrollHold } from '../scroll.js';
 
 // A small tab on the right edge says how many secrets the page hides and how many you have found. Open it for a
 // hint to each one; a found secret shows what you did instead of its hint. Ctrl K can open it too.
@@ -10,6 +11,7 @@ export default function SecretsTab() {
   const [open, setOpen] = useState(false);
   const [found, setFound] = useState(read);
   const close = useRef(null), tab = useRef(null);
+  useScrollHold(open);
   useEffect(() => {
     const sync = () => setFound(read());
     const show = () => setOpen(true);

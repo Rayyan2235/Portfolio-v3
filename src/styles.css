@@ -889,6 +889,10 @@ html.still .st-chochin.lit, html.still .close .sunwrap.set { animation: none; }
 
 /* Lenis: the library's own stylesheet is imported in main.jsx; this keeps CSS smooth scrolling from fighting it */
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
+/* Lenis is stopped while a panel is open (useScrollHold). Its own stylesheet then clips the page, which here would
+   unpin every sticky stage (the project deck jumps away behind the drawer) and drop the scrollbar, shifting the
+   layout. Stopping already swallows the wheel, so the page keeps its normal overflow. */
+html.lenis.lenis-stopped { overflow: visible !important; }
 
 /* constellation: the contact links as a star chart that spells R and S (after alicechen.art's closing sky). A framed
    panel of night, one SVG and four links. The lines draw once; afterwards only the four link stars twinkle, by

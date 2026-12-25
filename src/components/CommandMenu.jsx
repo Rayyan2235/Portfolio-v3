@@ -5,6 +5,7 @@ import { useTransition, KINDS } from './Transitions.jsx';
 import { SKIES } from '../sky.js';
 import { EMAIL, GITHUB, LINKEDIN } from '../data.js';
 import { SECRETS, secretsFound } from './Secrets.jsx';
+import { useScrollHold } from '../scroll.js';
 
 export default function CommandMenu({ open, setOpen, toast }) {
   const { setSky, setTransition, motionOn, setMotionOn } = usePrefs();
@@ -35,6 +36,7 @@ export default function CommandMenu({ open, setOpen, toast }) {
     return () => document.removeEventListener('keydown', onKey);
   }, [setOpen]);
 
+  useScrollHold(open);
   useEffect(() => {
     if (open) { opener.current = document.activeElement; setQ(''); setSel(0); setTimeout(() => inputRef.current?.focus(), 20); }
     else opener.current?.focus?.();

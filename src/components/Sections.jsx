@@ -15,7 +15,7 @@ import { PaperClouds, Aurora } from './PaperSky.jsx';
 import { secret } from './Secrets.jsx';
 import { featured, scraps, experience, EMAIL, GITHUB } from '../data.js';
 import { demo } from '../demos.js';
-import { scrollToY } from '../scroll.js';
+import { scrollToY, useScrollHold } from '../scroll.js';
 
 const head = { initial: { opacity: 0, y: 16 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: '-80px' }, transition: { duration: 0.6, ease: [0.2, 0.8, 0.2, 1] } };
 
@@ -131,6 +131,7 @@ const projects = [
 
 function Drawer({ p, i, onClose }) {
   const closeRef = useRef(null);
+  useScrollHold();
   useEffect(() => { closeRef.current?.focus(); const k = e => { if (e.key === 'Escape') onClose(); }; document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k); }, [onClose]);
   return (
     <>
