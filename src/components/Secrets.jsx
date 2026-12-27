@@ -13,7 +13,6 @@ export const SECRETS = {
   torii: { hint: 'A red gate stands in the water at the bottom of Contact.', found: 'You rang the shrine gate' },
   crane: { hint: 'A crane drifts over the Contact landscape.', found: 'You set the crane flying' },
   wish: { hint: 'In the opening, tap the night sky and make a wish.', found: 'You made a wish on the night sky' },
-  koi: { hint: 'The koi are hungry: tap their pond a few times, quickly.', found: 'You fed the koi' },
   stamp: { hint: 'The red R at the top likes being pressed. Five times in a row.', found: 'You stamped the seal' },
   siu: { hint: 'On a keyboard, type the most famous goal celebration in football.', found: 'You typed siu' },
   ggmu: { hint: 'On a keyboard, type the four letters every Manchester United fan knows.', found: 'Glory glory Man United' },

@@ -125,7 +125,7 @@ export default function GreatWaveHero({ children }) {
     };
 
     let W = 0, H = 0, cov = [1, 1], off = [0, 0], ready = false;
-    let mx = 0, my = 0, tmx = 0, tmy = 0, flash = 0, nextBolt = performance.now() + 2500, bolt = null;
+    let flash = 0, nextBolt = performance.now() + 2500, bolt = null;
     const cur = {}; // smoothed palette
     const t0 = performance.now();
     const rain = [];
@@ -151,9 +151,6 @@ export default function GreatWaveHero({ children }) {
     img.onerror = () => host.classList.add('fallback');
     img.src = IMG;
 
-    const onMove = e => { const r = host.getBoundingClientRect(); tmx = (e.clientX - r.left) / r.width - 0.5; tmy = (e.clientY - r.top) / r.height - 0.5; };
-    const onLeave = () => { tmx = tmy = 0; };
-    host.addEventListener('pointermove', onMove); host.addEventListener('pointerleave', onLeave);
     size();
     // the scroll-expand frame scales the hero instead of resizing it, so this only fires on a real window resize
     const resize = () => { size(); if (ready) gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
@@ -173,7 +170,6 @@ export default function GreatWaveHero({ children }) {
       ['night', 'storm', 'waves'].forEach(key => { cur[key] = cur[key] === undefined ? S[key] : cur[key] + (S[key] - cur[key]) * k; });
       const t = mo ? (now - t0) / 1000 : 2;
       const p = scrollYProgress.get();
-      mx += (tmx - mx) * 0.05; my += (tmy - my) * 0.05;
       const intro = mo ? 1 - Math.pow(1 - Math.min(1, t / 7), 3) : 1;
       const sunY = S.sun.y + (S.sun.rise > 0 ? S.sun.rise * (1 - intro) : 0) - p * 0.22 * Math.sign(S.sun.rise || 1);
       const sunX = (cov[0] < 0.99 ? 0.5 + off[0] + cov[0] * 0.28 : S.sun.x) + p * 0.05;
@@ -189,7 +185,7 @@ export default function GreatWaveHero({ children }) {
 
       gl.uniform1f(U.t, t); gl.uniform1f(U.sunX, sunX); gl.uniform1f(U.sunY, sunY);
       gl.uniform1f(U.night, cur.night); gl.uniform1f(U.storm, cur.storm); gl.uniform1f(U.flash, flash); gl.uniform1f(U.amp, cur.waves);
-      gl.uniform2f(U.m, mx, my); gl.uniform2f(U.cov, cov[0], cov[1]); gl.uniform2f(U.off, off[0], off[1]); gl.uniform2f(U.boat, boat[0], boat[1]);
+      gl.uniform2f(U.m, 0, 0); gl.uniform2f(U.cov, cov[0], cov[1]); gl.uniform2f(U.off, off[0], off[1]); gl.uniform2f(U.boat, boat[0], boat[1]);
       gl.uniform3fv(U.skyTop, cur.top); gl.uniform3fv(U.skyBot, cur.bottom); gl.uniform3fv(U.glow, cur.glow); gl.uniform3fv(U.body, cur.body);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
@@ -215,7 +211,7 @@ export default function GreatWaveHero({ children }) {
     const stop = loopWhileVisible(host, now => { if (ready) frame(now); }, { onResize: resize });
     return () => {
       cancelled = true; gl.deleteProgram(pr); stop();
-      host.removeEventListener('pointermove', onMove); host.removeEventListener('pointerleave', onLeave);
+      
     };
   }, [scrollYProgress]);
 

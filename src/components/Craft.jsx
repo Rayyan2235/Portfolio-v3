@@ -78,33 +78,3 @@ export function SectionCounter() {
   );
 }
 
-// Orbit, after Pacôme Pertant's showreel badge (pacomepertant.com): letters travel one after another along the
-// outline of the email chip with CSS offset-path. Paused off screen.
-export function Orbit({ text, children }) {
-  const ref = useRef(null);
-  const [shape, setShape] = useState(null);
-  useEffect(() => {
-    const el = ref.current;
-    const measure = () => {
-      const w = el.offsetWidth + 28, h = el.offsetHeight + 28, r = h / 2;
-      const d = `M ${r} 0 H ${w - r} A ${r} ${r} 0 0 1 ${w - r} ${h} H ${r} A ${r} ${r} 0 0 1 ${r} 0 Z`;
-      const per = 2 * (w - 2 * r) + 2 * Math.PI * r;
-      setShape({ d, n: text.length * Math.max(1, Math.floor(per / 9 / text.length)) }); // whole phrases only, evenly spaced
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    const io = new IntersectionObserver(([e]) => el.classList.toggle('orbit-off', !e.isIntersecting));
-    io.observe(el);
-    return () => { ro.disconnect(); io.disconnect(); };
-  }, []);
-  const chars = shape ? Array.from({ length: shape.n }, (_, i) => text[i % text.length]) : [];
-  return (
-    <span className="orbit" ref={ref}>
-      {children}
-      <span className="orbit-ring" aria-hidden="true" style={shape ? { '--path': `path("${shape.d}")` } : undefined}>
-        {chars.map((ch, i) => <i key={i} style={{ animationDelay: `${-(i / chars.length) * 22}s` }}>{ch}</i>)}
-      </span>
-    </span>
-  );
-}

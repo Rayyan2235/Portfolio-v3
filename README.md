@@ -27,7 +27,7 @@ Most portfolios list skills. This one tries to feel like somewhere. It is built 
 
 | Moment | What you see | Where it lives |
 | --- | --- | --- |
-| **Opening** | The first page of the story: Mount Fuji built from real elevation data, rising out of a sea of painted cloud under a comet night in the style of anime skies: dabbed clouds drifting across a dense star field, the Milky Way, shooting stars and a twin ribbon comet. "Welcome" gathers itself out of the stars (the cursor brushes them aside) and scatters back into the sky as you scroll. three.js in its own chunk, resolution adapts to the device. | `FujiOpening.jsx`, `scenes/fuji.js` |
+| **Opening** | The first page of the story: Mount Fuji built from real elevation data, rising out of a sea of painted cloud under a comet night in the style of anime skies: dabbed clouds drifting across a dense star field, the Milky Way, shooting stars and a twin ribbon comet. "Welcome" gathers itself out of the stars and scatters back into the sky as you scroll. three.js in its own chunk, resolution adapts to the device. | `FujiOpening.jsx`, `scenes/fuji.js` |
 | **The hero** | A small hanging scroll in the middle of the page. Scroll, and it unrolls into the full hero. | `ScrollExpandHero.jsx` |
 | **The sky** | Hokusai's *Great Wave*, animated in WebGL. The sky follows your clock: dawn, day, dusk or a starry night. Pick **Storm** for rain, lightning and (if you turn it on) thunder. The sun rises as you scroll and the boats bob. | `GreatWaveHero.jsx`, `sky.js` |
 | **Moving around** | Click a section and a transition carries you there: a crashing wave, a storm of sakura petals, falling maple leaves, sumi ink or a lightning flash. | `Transitions.jsx` |
@@ -36,7 +36,7 @@ Most portfolios list skills. This one tries to feel like somewhere. It is built 
 | **Work** | Every project in one sideways rail of tilting cards over Hiroshige's cherry blossoms. Each opens a spec sheet. Drop a video named after a project into `src/assets/demos/` and its card plays the demo on hover (or from its Play button on touch); nothing is fetched until the deck is near the screen. | `Sections.jsx`, `demos.js` |
 | **Shortcuts** | `Ctrl K` opens a command menu: jump anywhere, copy my email, change the sky, pick a transition. | `CommandMenu.jsx` |
 | **Snapshots** | Photos from life off the screen as instant prints pegged to a line. Drop images into `src/assets/gallery/` and they appear, captioned from the file name (a number prefix sets the order). | `Gallery.jsx` |
-| **Secrets** | Fifteen hidden things, from easy (tap a red lantern in the story, the Contact sun, the giant name at the bottom) to hard (the Konami code, hire() in the console, a late night visit). The Secrets tab on the right edge counts them and gives a hint for each; finds are kept per browser. | `Secrets.jsx`, `SecretsTab.jsx` | `Secrets.jsx` |
+| **Secrets** | Fourteen hidden things, from easy (tap a red lantern in the story, the Contact sun, the giant name at the bottom) to hard (the Konami code, hire() in the console, a late night visit). The Secrets tab on the right edge counts them and gives a hint for each; finds are kept per browser. | `Secrets.jsx`, `SecretsTab.jsx` | `Secrets.jsx` |
 | **The last view** | Contact sits over an ink landscape painted in code: karst peaks in mist, cedar ridges, a pagoda, matsu pines and a torii in the shallows. It repaints with the sky (dawn, day, dusk, night, storm), and the crane above it flies if you tap it. | `InkLand.jsx` |
 | **Constellation links** | The contact links are four stars on a small star chart that spells R and S, after the closing sky of alicechen.art. Hers is three.js; this is a framed panel of night with one SVG and four links. The lines draw once when it scrolls in, then only the four link stars twinkle. At night the panel opens onto the real sky. Gold stars hold a fun fact each, one per line of `facts` in `data.js`, read out under the chart. | `Constellation.jsx` |
 | **Paper sky** | Two more pieces of alicechen.art's 3D world, laid flat: folded paper clouds (strips of lit and shaded triangles) drifting over Contact, tinted by the sky of the moment, and an aurora behind the ridges at night. SVG and CSS, moved only by transform and opacity; measured at no extra paint or GPU work. | `PaperSky.jsx` |
@@ -68,7 +68,7 @@ src/
     GreatWaveHero.jsx     WebGL Great Wave, sky, rain, lightning, boats
     Transitions.jsx       the five screen transitions
     Sections.jsx          statement, work, experience, notes, contact
-    Nav.jsx, CommandMenu.jsx, Ambient.jsx
+    Nav.jsx, CommandMenu.jsx
 public/
   great-wave.jpg          Hokusai, resized for the web
   art/                    crane and the story prints, silk lifted to ink on white
@@ -78,7 +78,8 @@ A few decisions worth knowing:
 
 * **Real art over drawn art.** The paintings are the actual prints and scrolls. Their aged silk is lifted out ahead of time so only the ink sits on the page.
 * **No scroll hijacking.** The opening uses a sticky section, so trackpads, keyboards and phones all scroll normally.
-* **One frame loop.** Every canvas effect (Fuji, wave, koi, currents, rain) runs through `loopWhileVisible` in `loop.js`: it draws only while on screen, caps the frame rate, and stops asking for frames once scrolled away. A new effect is a draw function plus one call.
+* **Quiet by choice.** Nothing on the page reacts to where the cursor is, nothing drifts across it, and text does not type or count itself. Motion comes from scrolling and from things you click.
+* **One frame loop.** Every canvas effect (Fuji, wave, rain) runs through `loopWhileVisible` in `loop.js`: it draws only while on screen, caps the frame rate, and stops asking for frames once scrolled away. A new effect is a draw function plus one call.
 
 ## What is next
 

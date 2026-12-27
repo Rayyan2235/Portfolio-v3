@@ -1,11 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useInView, useScroll, useTransform } from 'motion/react';
 import MountainSky from './MountainSky.jsx';
-import { Typewriter, Counted } from './TextMotion.jsx';
 import { Hanko } from './Charms.jsx';
-import { Currents } from './Flow.jsx';
-import { Orbit } from './Craft.jsx';
-import { Koi, InkWords } from './Immerse.jsx';
+import { InkWords } from './Immerse.jsx';
 import { Storm, Birds as SkyFlock } from './MountainSky.jsx';
 import { usePrefs } from '../prefs.jsx';
 import { resolveSky } from '../sky.js';
@@ -19,9 +16,6 @@ import { scrollToY, useScrollHold } from '../scroll.js';
 
 const head = { initial: { opacity: 0, y: 16 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: '-80px' }, transition: { duration: 0.6, ease: [0.2, 0.8, 0.2, 1] } };
 
-// The hero line keeps "I build" and turns over what comes next; every phrase is something on this site.
-// what he builds, each with a little of the sea and the mountain in it
-const HERO_PHRASES = ['AI agents that hold steady in a storm.', 'voice apps that carry across the water.', 'evals that tell the tide from the wave.', 'systems that outlast the season.'];
 
 export function HeroText() {
   const [time, setTime] = useState('');
@@ -33,7 +27,7 @@ export function HeroText() {
     <>
       <p className="corner">Rayyan Syed<br />CS at Penn State, May 2027<br />University Park, {time}</p>
       <div className="ed">
-        <h1 id="hero-title" aria-label="I build AI agents that hold steady in a storm."><span aria-hidden="true">I build </span><Typewriter className="rt-hero" phrases={HERO_PHRASES} /></h1>
+        <h1 id="hero-title">I build <span className="rt-hero">AI agents that hold steady in a storm.</span></h1>
       </div>
       <nav className="idx" aria-label="Sections">
         <a className="go" href="#work" data-go="work">See my work <span aria-hidden="true">→</span></a>
@@ -63,11 +57,8 @@ function CraneGlide() {
 }
 
 export function Statement() {
-  const ref = useRef(null);
   return (
-    <section className="statement" aria-label="Summary" ref={ref}>
-      <Currents />
-      <Koi host={ref} />
+    <section className="statement" aria-label="Summary">
       <CraneGlide />
       <div className="wrap">
         <InkWords parts={[{ text: 'Like water, begin where people need it most.' }, { text: 'Then wear down the stone, one drop at a time.', cls: 'soft' }]} />
@@ -214,9 +205,7 @@ function DeckCard({ p, i, n, prog, phone, near, onOpen }) {
   const github = p.url && p.url !== '#' && p.url.includes('github.com');
   return (
     <motion.li className={`dcard${p.more ? ' dc-more' : ''}`} style={{ x, rotate, y, scale, '--bg': bg, '--fg': fg, zIndex: i + 1 }}>
-      {/* a soft light follows the pointer across the card (after React Bits' Spotlight Card) */}
-      <div className="dc-inner" onPointerMove={e => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`); e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`); }}
-        onPointerEnter={e => { if (p.video && e.pointerType === 'mouse') play(); }} onPointerLeave={e => { if (p.video && e.pointerType === 'mouse') stop(); }}>
+      <div className="dc-inner" onPointerEnter={e => { if (p.video && e.pointerType === 'mouse') play(); }} onPointerLeave={e => { if (p.video && e.pointerType === 'mouse') stop(); }}>
         <div className={`dc-shot${p.video ? ' has-vid' : ''}${playing ? ' playing' : ''}`}>
           {p.video ? <video ref={vid} src={near ? (p.poster ? p.video : `${p.video}#t=0.1`) : undefined} poster={p.poster} muted loop playsInline preload={p.poster ? 'none' : 'metadata'} aria-label={`${p.name} demo video`} />
             : p.img ? <img src={p.img} alt={`${p.name} screenshot`} loading="lazy" /> : <span className="dc-mono" aria-hidden="true">{p.more ? "+" : p.name.slice(0, 1)}</span>}
@@ -294,16 +283,11 @@ function ExpPath() {
 
 function ExpScroll({ i, when, title, body }) {
   const [role, org] = splitRole(title);
-  const spot = e => {
-    const r = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
-  };
   return (
     <li className="xp-item">
       <motion.span className="xp-node" aria-hidden="true" initial={{ scale: 0.4, opacity: 0.4 }} whileInView={{ scale: 1, opacity: 1 }}
         viewport={{ once: true, margin: '-35% 0px' }} transition={{ type: 'spring', stiffness: 400, damping: 16 }} />
-      <motion.article className="xp-card" onPointerMove={spot}
+      <motion.article className="xp-card"
         initial={{ clipPath: 'inset(-30px -30px 100% -30px)', y: 24 }} whileInView={{ clipPath: 'inset(-30px -30px -60px -30px)', y: 0 }} whileHover={{ y: -4, rotate: -0.4 }}
         viewport={{ once: true, margin: '-12% 0px' }} transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}>
         <i className="xp-rod" aria-hidden="true" />
@@ -312,7 +296,7 @@ function ExpScroll({ i, when, title, body }) {
           <span className="xp-tag">{when}</span>
           {org && <p className="xp-org">{org}</p>}
           <h3>{role}</h3>
-          <p className="xp-text"><Counted text={body} /></p>
+          <p className="xp-text">{body}</p>
         </div>
         <i className="xp-rod" aria-hidden="true" />
       </motion.article>
@@ -352,7 +336,7 @@ export function Contact({ toast }) {
         <span className="label"><Hanko n="04" />Contact</span>
         <h2 id="contact-title">The tea is warm. Bring me a problem worth solving.</h2>
         <p>Open to software and AI engineering internships and new grad roles. Email is fastest.</p>
-        <div className="mail"><Orbit text="Class of 2027 · Open to internships and new grad roles · "><code>{EMAIL}</code></Orbit><button className="btn solid" type="button" onClick={copy}>Copy email</button></div>
+        <div className="mail"><code>{EMAIL}</code><button className="btn solid" type="button" onClick={copy}>Copy email</button></div>
         <Constellation />
       </div>
       <SkyCrane />

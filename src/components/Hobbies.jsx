@@ -1,10 +1,8 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { motion } from 'motion/react';
-import { usePrefs } from '../prefs.jsx';
 import { siu as playSiu } from '../audio.js';
 import { secret } from './Secrets.jsx';
 import { Hanko } from './Charms.jsx';
-import { Footprints } from './Trail.jsx';
 
 // Off the clock: the things outside code, written on ema, the wooden wish plaques that hang at Japanese shrines.
 // Behind them, the red sky and plum branches of Hiroshige's Plum Garden at Kameido (red, like Old Trafford).
@@ -36,20 +34,14 @@ const EMA = [
 ];
 
 function Ema({ e, i }) {
-  const { motionOn } = usePrefs();
   const [siu, setSiu] = useState(0);
-  const tilt = ev => {
-    if (!motionOn || ev.pointerType !== 'mouse') return;
-    const r = ev.currentTarget.getBoundingClientRect();
-    ev.currentTarget.style.setProperty('--tx', `${((ev.clientX - r.left) / r.width - 0.5) * 14}deg`);
-  };
   const isBall = e.id === 'football';
   return (
     <motion.li className={`ema ema-${e.id}`} style={{ '--i': i }}
       initial={{ opacity: 0, y: -30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }}
       transition={{ duration: 0.7, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}>
       <span className="ema-cord" aria-hidden="true" />
-      <div className="ema-board" onPointerMove={tilt} onPointerLeave={ev => ev.currentTarget.style.setProperty('--tx', '0deg')}
+      <div className="ema-board"
         {...(isBall ? { role: 'button', tabIndex: 0, 'aria-label': 'Football: Manchester United. GOAT: Ronaldo. Press for his celebration, with sound.',
           onClick: () => { setSiu(n => n + 1); playSiu(); secret('ball'); }, onKeyDown: ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); setSiu(n => n + 1); playSiu(); } } } : {})}>
         <span className="ema-hole" aria-hidden="true" />
@@ -64,10 +56,8 @@ function Ema({ e, i }) {
 }
 
 export default function Hobbies() {
-  const ref = useRef(null);
   return (
-    <section className="hobby" id="hobbies" aria-labelledby="hobby-title" ref={ref}>
-      <Footprints target={ref} />
+    <section className="hobby" id="hobbies" aria-labelledby="hobby-title">
       <div className="hobby-art" aria-hidden="true"><img src="/art/story/kameido.jpg" alt="" draggable={false} /></div>
       <div className="wrap hobby-wrap">
         <div className="hobby-head">

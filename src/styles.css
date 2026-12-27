@@ -19,7 +19,6 @@ a { color: inherit; }
 [hidden] { display: none !important; }
 
 /* layers */
-.ambient { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
 .fxlayer { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 80; pointer-events: none; }
 .fxlayer.on { pointer-events: auto; }
 
@@ -451,7 +450,6 @@ html.still .st-snow { animation: none; }
 /* text motion (TextMotion.jsx): rotating hero phrase, counting numbers */
 .hero h1 .rt-hero { color: var(--sun); }
 .hero.sky-night h1 .rt-hero, .hero.sky-storm h1 .rt-hero { color: #f7b27a; }
-.cu-n { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 /* flourishes (Flourish.jsx): enso preloader, tool wave, card spotlight */
@@ -466,9 +464,6 @@ html.still .st-snow { animation: none; }
 .toolwave svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .tw-text { font: 600 clamp(26px, 3.2vw, 46px) var(--display); fill: var(--sea); letter-spacing: -.01em; }
 .dc-inner { position: relative; overflow: hidden; }
-.dc-inner::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
-  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 248, 238, .22), transparent 60%); }
-.dc-inner:hover::after { opacity: 1; }
 html.still .pre { display: none; }
 
 /* cherry backdrop follows the visitor's sky */
@@ -656,16 +651,12 @@ html.still .csky-stars { animation: none; }
 .xp-body { position: relative; overflow: hidden; padding: clamp(22px, 3vw, 32px) clamp(20px, 3.4vw, 40px) clamp(24px, 3vw, 32px);
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .25 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), linear-gradient(180deg, #fbf3e4, #f6ead4); color: #1b2433;
   box-shadow: 0 22px 40px -26px rgba(10, 14, 24, .6); }
-.xp-body::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
-  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(228, 87, 46, .1), transparent 70%); }
-.xp-card:hover .xp-body::after { opacity: 1; }
 .xp-no { position: absolute; right: clamp(14px, 2.4vw, 28px); bottom: -14px; font: 800 clamp(70px, 9vw, 120px)/1 var(--display); color: rgba(27, 36, 51, .07); pointer-events: none; }
 .xp-tag { display: inline-block; margin-bottom: 14px; padding: 6px 12px 6px 10px; font: 500 12px/1 var(--mono); letter-spacing: .04em; color: #fff8ee; background: #c8361f;
   clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 50%, 100% 100%, 0 100%); padding-right: 18px; }
 .xp-org { margin: 0 0 4px; font: 400 clamp(28px, 3.4vw, 40px)/1.05 var(--brush); color: #1d3557; }
 .xp-body h3 { margin: 0 0 12px; font: 600 clamp(16px, 1.6vw, 18px)/1.35 var(--sans); color: #3a4252; }
 .xp-text { position: relative; margin: 0; max-width: 58ch; color: #2a3140; line-height: 1.6; }
-.xp-text .cu-n { color: #c8361f; font-weight: 700; }
 @media (max-width: 640px) { .xp-rod { margin: 0 -6px; } .xp-node { top: 30px; } }
 
 .xp-line { width: 2px; background: repeating-linear-gradient(180deg, rgba(255, 248, 238, .6) 0 2px, transparent 2px 6px); }
@@ -675,8 +666,6 @@ html.still .csky-stars { animation: none; }
 .exp .mtn { inset: 0; height: auto; overflow: clip; }
 .exp .mtn-frame { position: sticky; top: -120px; left: auto; margin-left: 50%; height: calc(100svh + 240px); width: max(100%, calc((100svh + 240px) * 2.3571)); aspect-ratio: auto; }
 
-/* currents (after wodniack.dev): ink lines behind the statement */
-.statement .currents { position: absolute; inset: 0; width: 100%; height: 100%; color: rgba(29, 53, 87, .14); pointer-events: none; }
 .statement > .wrap { position: relative; z-index: 1; }
 
 /* contact dome (after dennissnellenberg.com): the top sky color bulges up and flattens as the section arrives */
@@ -729,16 +718,7 @@ html.still .rl-ch { transition: none; }
 .sc:focus-visible { outline: 2px solid #c8361f; outline-offset: 3px; }
 @media (max-width: 640px) { .sc { display: none; } .hero .idx { left: max(20px, 5vw); } }
 
-/* orbit (after pacomepertant.com): letters travel round the email chip */
-.orbit { position: relative; display: inline-block; }
-.orbit-ring { position: absolute; inset: -14px; pointer-events: none; }
-.orbit-ring i { position: absolute; left: 0; top: 0; font: 500 10px/1 var(--mono); font-style: normal; text-transform: uppercase; color: currentColor; opacity: .8;
-  offset-path: var(--path); offset-anchor: 50% 50%; animation: orbit 22s linear infinite; }
-.orbit.orbit-off .orbit-ring i { animation-play-state: paused; }
-@keyframes orbit { from { offset-distance: 0%; } to { offset-distance: 100%; } }
-html.still .orbit-ring i { animation: none; }
 .close .mail { margin-block: 14px; }
-.mail .orbit { margin-inline: 16px 18px; }
 
 /* five plaques now that walks and hikes joined */
 .ema-rail { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -751,25 +731,9 @@ html.still .orbit-ring i { animation: none; }
 .ema-hike .ema-board:hover .flag { opacity: 1; }
 @media (hover: none) { .ema-hike .ema-icon svg .trail { stroke-dashoffset: 0; } .ema-hike .ema-icon svg .flag { opacity: 1; } }
 
-/* footprints across the hobbies (after the Codrops image trail) */
-.fp-layer { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
-.fp { position: absolute; width: 10px; height: 17px; margin: -8px 0 0 -5px; border-radius: 50% 50% 45% 45% / 60% 60% 40% 40%; background: rgba(255, 248, 238, .55); opacity: 0;
-  transform: rotate(var(--a)); }
-.fp::after { content: ""; position: absolute; left: 2px; right: 2px; top: -7px; height: 6px; border-radius: 50%; background: inherit; }
-.fp.r { transform: rotate(var(--a)) scaleX(-1); }
-.fp.on { animation: fp-fade 1.6s ease-out forwards; }
-@keyframes fp-fade { 0% { opacity: 0; } 10% { opacity: 1; } 100% { opacity: 0; } }
 .hobby-wrap { z-index: 2; }
 
-/* ink lens over the statement (after the mask cursor hover) */
 
-/* typewriter in the hero: the hidden longest phrase holds the space, the typed text sits on top of it */
-.tw { display: inline-grid; vertical-align: top; }
-.tw > span { grid-area: 1 / 1; }
-.tw-ghost { visibility: hidden; }
-.tw-caret { display: inline-block; width: .08em; height: .82em; margin-left: .06em; vertical-align: -.04em; background: currentColor; border-radius: 2px; animation: tw-blink 1s steps(1) infinite; }
-@keyframes tw-blink { 50% { opacity: 0; } }
-html.still .tw-caret { animation: none; }
 
 /* phones */
 @media (max-width: 640px) {
@@ -777,9 +741,6 @@ html.still .tw-caret { animation: none; }
   .mtn-clouds { display: none; }
   /* sky lanterns start above the caption so their names never sit on the words */
   .st-skylans { clip-path: inset(0 0 46% 0); }
-  /* letters circling the email crowd the button below on a narrow screen */
-  .mail .orbit-ring { display: none; }
-  .mail .orbit { margin-inline: 0; }
   /* finger sized targets */
   .nav a.l, .nav button.l, .nav a.cta { padding-block: 15px; }
   .idx a { min-height: 44px; display: inline-flex; align-items: center; }
@@ -790,8 +751,6 @@ html.still .tw-caret { animation: none; }
 
 }
 
-/* koi in the statement's currents */
-.statement .koi { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 .statement p .soft { color: #6f685f; }
 .iw { display: inline; }
 

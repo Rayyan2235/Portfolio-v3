@@ -23,9 +23,7 @@ export default function FujiOpening({ onSkip }) {
       .then(({ createFuji }) => dead ? null : createFuji(cv.current, { phone: innerWidth < 700, moving: motionOn, progress: () => p.get() }))
       .then(scene => { if (!scene) return; if (dead) scene.dispose(); else { api.current = scene; setState('ready'); opened(); } })
       .catch(err => { console.error(err); if (!dead) setState('failed'); opened(); });
-    const move = e => { if (e.pointerType === 'mouse') api.current?.pointer(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1); };
-    addEventListener('pointermove', move, { passive: true });
-    return () => { dead = true; removeEventListener('pointermove', move); api.current?.dispose(); api.current = null; };
+    return () => { dead = true; api.current?.dispose(); api.current = null; };
   }, [motionOn, p]);
 
   // tap the sky and a shooting star falls toward the spot: make a wish

@@ -7,7 +7,6 @@ import ScrollExpandHero from './components/ScrollExpandHero.jsx';
 import StoryIntro from './components/StoryIntro.jsx';
 import Nav from './components/Nav.jsx';
 import CommandMenu from './components/CommandMenu.jsx';
-import Ambient from './components/Ambient.jsx';
 import Hobbies from './components/Hobbies.jsx';
 import Gallery from './components/Gallery.jsx';
 import Secrets from './components/Secrets.jsx';
@@ -30,7 +29,6 @@ function Page() {
     <TransitionProvider>
       <Preloader />
       <SmoothScroll />
-      <Ambient />
       <Nav onOpenMenu={() => setMenu(true)} />
       <main>
         <StoryIntro />

@@ -499,8 +499,8 @@ function meteors() {
 }
 
 // "Welcome", written in stars. Points are sampled from the word set in the display face; each starts scattered
-// across the sky and drifts into place, one after another, so the word gathers itself like a constellation. The
-// cursor brushes stars aside and they settle back; as night falls on scroll they scatter up into the sky.
+// across the sky and drifts into place, one after another, so the word gathers itself like a constellation. As
+// night falls on scroll they scatter up into the sky.
 function welcomeStars(phone) {
   const W = 1600, H = 480, cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
@@ -533,17 +533,15 @@ function welcomeStars(phone) {
   geo.setAttribute('aTint', new THREE.BufferAttribute(tint, 3));
   const mat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
-    uniforms: { uForm: { value: 0 }, uScatter: { value: 0 }, uTime: { value: 0 }, uPR: { value: 1 }, uMouse: { value: new THREE.Vector2(9, 9) }, uPx: { value: 1 } },
+    uniforms: { uForm: { value: 0 }, uScatter: { value: 0 }, uTime: { value: 0 }, uPR: { value: 1 }, uPx: { value: 1 } },
     vertexShader: /* glsl */`
-      attribute vec3 aStart, aMeta, aTint; uniform float uForm, uScatter, uTime, uPR, uPx; uniform vec2 uMouse;
+      attribute vec3 aStart, aMeta, aTint; uniform float uForm, uScatter, uTime, uPR, uPx;
       varying vec3 vC; varying float vA;
       void main() {
         float k = clamp((uForm - aMeta.x) / 0.45, 0.0, 1.0); k = k * k * (3.0 - 2.0 * k);
         vec3 p = mix(aStart, position, k);
-        // a soft drift once in place, and the cursor brushing the stars aside
+        // a soft drift once in place
         p.xy += vec2(sin(uTime * 0.7 + aMeta.z), cos(uTime * 0.6 + aMeta.z * 1.3)) * 0.0016 * k;
-        vec2 dm = p.xy - uMouse; float dl = length(dm);
-        p.xy += dm / max(dl, 1e-4) * smoothstep(0.09, 0.0, dl) * 0.05;
         // night: the word lifts and scatters back into the sky
         p += vec3((aStart.x - p.x) * 0.6, 0.35 + aStart.y * 0.4, aStart.z * 0.5) * uScatter;
         float tw = 0.75 + 0.25 * sin(uTime * (1.5 + fract(aMeta.z) * 2.0) + aMeta.z);
@@ -667,8 +665,6 @@ export async function createFuji(canvas, { phone, moving, progress, still = 0.12
     m.m.visible = true;
   };
 
-  const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
-  let mouseOn = false;
   const t0 = performance.now();
   const frame = (now, dt = 1 / 60) => {
     const t = (now - t0) / 1000, p = moving ? progress() : still;
@@ -676,7 +672,6 @@ export async function createFuji(canvas, { phone, moving, progress, still = 0.12
     if (half && (skip = !skip)) return;
     // eased by time, not by frame, so the drift feels the same at 60 and at 144 frames a second
     const ease = 1 - Math.pow(0.95, dt * 60);
-    tilt.x += (tilt.tx - tilt.x) * ease; tilt.y += (tilt.ty - tilt.y) * ease;
     const D = day(p);
 
     const su = sky.material.uniforms;
@@ -693,8 +688,8 @@ export async function createFuji(canvas, { phone, moving, progress, still = 0.12
 
     // the view lifts from the mountain toward the stars as night comes on; on arrival it glides in from further back
     const lift = ss(p, 0.2, 1), arrive = moving ? 1 - ss(t, 0, 3.2) : 0;
-    camera.position.set(eye.x + tilt.x * 0.5, eye.y - tilt.y * 0.12 + arrive * 0.25, eye.z + p * 1.6 - arrive * 3 + (moving ? Math.sin(t * 0.1) * 0.05 : 0));
-    camera.lookAt(tilt.x * 0.3, 2.55 + lift * 2.4 - tilt.y * 0.1, 0);
+    camera.position.set(eye.x, eye.y + arrive * 0.25, eye.z + p * 1.6 - arrive * 3 + (moving ? Math.sin(t * 0.1) * 0.05 : 0));
+    camera.lookAt(0, 2.55 + lift * 2.4, 0);
     camera.updateMatrixWorld();
 
     // the comet's head hangs low in the east with its ribbons streaming up across the sky; late at night a
@@ -723,12 +718,6 @@ export async function createFuji(canvas, { phone, moving, progress, still = 0.12
     wu.uTime.value = t; wu.uPR.value = pr;
     wu.uForm.value = moving ? ss(t, 0.4, 4.2) * 1.45 : 1.45;
     wu.uScatter.value = ss(p, 0.32, 0.75);
-    // where the cursor meets the word's plane, in the word's own units
-    if (mouseOn) {
-      ray.set(tilt.tx, -tilt.ty, 0.5).unproject(camera).sub(camera.position).normalize();
-      tmp.copy(camera.position).addScaledVector(ray, NAME_DIST);
-      word.worldToLocal(tmp); wu.uMouse.value.set(tmp.x, tmp.y);
-    }
     renderer.render(scene, camera);
   };
   size();
@@ -742,7 +731,6 @@ export async function createFuji(canvas, { phone, moving, progress, still = 0.12
   const stop = moving ? loopWhileVisible(canvas, frame, { fps: phone ? 60 : 120, idleFps: 30, onResize: size }) : (ro.observe(canvas), () => ro.disconnect());
   if (!moving) frame(performance.now());
   return {
-    pointer: (x, y) => { tilt.tx = x; tilt.ty = y; mouseOn = true; },
     // a shooting star aimed at a point on screen (normalised -1..1), for the make a wish easter egg
     wish(x, y) {
       const m = meteorList.find(n => n.life < 0) || meteorList[0];
